@@ -1,16 +1,18 @@
-FROM golang:alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:alpine AS builder
+
+RUN apk add --update --no-cache --no-progress make git
 
 WORKDIR /src
+
 COPY . /src
 
+ARG TARGETOS TARGETARCH
 ARG BUILD_TAGS=""
-
-RUN apk add --update --no-cache --no-progress make git \
-    && make server BUILD_TAGS="${BUILD_TAGS}"
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    GOOS=$TARGETOS GOARCH=$TARGETARCH make server BUILD_TAGS="${BUILD_TAGS}"
 
 FROM alpine:latest
-LABEL org.opencontainers.image.licenses=Apache-2.0
-LABEL org.opencontainers.image.source="https://github.com/metatube-community/metatube-sdk-go"
 
 COPY --from=builder /src/build/metatube-server .
 
@@ -18,6 +20,7 @@ RUN apk add --update --no-cache --no-progress ca-certificates tzdata
 
 ENV GIN_MODE=release
 ENV PORT=8080
+ENV TOKEN=""
 ENV DSN=""
 ENV REQUEST_TIMEOUT=""
 ENV DB_MAX_IDLE_CONNS=0
