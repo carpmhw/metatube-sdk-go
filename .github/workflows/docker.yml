@@ -1,11 +1,14 @@
-name: Publish Docker Image
+name: Docker
 
 on:
   push:
     branches:
-      - 'main'
-    tags:
-      - '*'
+      - "main"
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -16,15 +19,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-
   build:
-    name: Build
     runs-on: ubuntu-latest
     steps:
-
-      - name: Check out code into the Go module directory
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.tag }}
           fetch-depth: 0
 
       - name: Set up QEMU
@@ -37,23 +37,24 @@ jobs:
         with:
           version: latest
 
-      - name: Login to GitHub Container Registry
+      - name: Login to GHCR
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Docker metadata
+      - name: Generate image metadata
         id: meta
         uses: docker/metadata-action@v6
         with:
+          context: git
           images: ghcr.io/metatube-community/metatube-server
           tags: |
-            type=raw,value=dev,enable={{is_default_branch}}
-            type=semver,pattern={{version}}
+            type=raw,value=dev,enable=${{ inputs.tag == '' }}
+            type=semver,pattern={{version}},value=${{ inputs.tag }},enable=${{ inputs.tag != '' }}
 
-      - name: Build and Push
+      - name: Build and push image
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -68,11 +69,12 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ghcr.io/metatube-community/metatube-server
+          context: git
           flavor: latest=false
           tags: |
-            type=raw,value=optional-dev,enable={{is_default_branch}}
-            type=raw,value=optional,enable=${{ startsWith(github.ref, 'refs/tags/') }}
-            type=semver,pattern={{version}},suffix=-optional
+            type=raw,value=optional-dev,enable=${{ inputs.tag == '' }}
+            type=raw,value=optional,enable=${{ inputs.tag != '' }}
+            type=semver,pattern={{version}},value=${{ inputs.tag }},suffix=-optional,enable=${{ inputs.tag != '' }}
 
       - name: Build and Push (optional)
         uses: docker/build-push-action@v7
