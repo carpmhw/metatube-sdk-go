@@ -78,7 +78,7 @@ Comments are there to make the code easier to understand, so keep them short and
 
 ## YAML
 
-- After changing any YAML file, run `yamllint --strict .` and fix what it reports. CI does not run it.
+- After changing any YAML file, run `yamllint --strict .` and fix what it reports. CI also runs it.
 
 ## Workflows
 

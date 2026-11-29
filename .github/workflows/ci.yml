@@ -61,3 +61,11 @@ jobs:
           go test -tags experimental ./engine
           go test -tags 'optional experimental' ./engine
           make server BUILD_TAGS=optional
+
+  yamllint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run yamllint
+        run: yamllint --strict --format github .
