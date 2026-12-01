@@ -30,5 +30,6 @@ build/
 # OpenCode agent workspace (local tooling, do not commit)
 .opencode/
 .superpowers/
+.agents/
 openspec
 docs
