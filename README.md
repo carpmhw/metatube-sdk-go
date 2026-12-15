@@ -44,7 +44,7 @@ go get -u github.com/metatube-community/metatube-sdk-go
 ## Optional Providers
 
 The default `latest`, versioned, and `dev` images include only the standard
-provider set. To use `AV-LEAGUE` and `MinnanoAV`, use the optional image:
+provider set. To use `AV-LEAGUE`, `AVBASE`, and `MinnanoAV`, use the optional image:
 
 ```sh
 docker pull ghcr.io/metatube-community/metatube-server:optional
