@@ -12,3 +12,8 @@ import (
 func TestCombinedActorProviderRegistration(t *testing.T) {
 	assert.Equal(t, []string{"AV-LEAGUE", "Gfriends", "MinnanoAV", "ThePornDBActor"}, actorProviderNames())
 }
+
+// TestCombinedMovieProviderRegistration 驗證此 build tag 組合包含 KnightsVisual movie provider。
+func TestCombinedMovieProviderRegistration(t *testing.T) {
+	assert.Contains(t, movieProviderNames(), "KnightsVisual")
+}

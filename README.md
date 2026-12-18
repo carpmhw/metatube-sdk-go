@@ -44,7 +44,7 @@ go get -u github.com/metatube-community/metatube-sdk-go
 ## Optional Providers
 
 The default `latest`, versioned, and `dev` images include only the standard
-provider set. To use `AV-LEAGUE`, `AVBASE`, and `MinnanoAV`, use the optional image:
+provider set. To use `AV-LEAGUE`, `AVBASE`, `KnightsVisual`, and `MinnanoAV`, use the optional image:
 
 ```sh
 docker pull ghcr.io/metatube-community/metatube-server:optional
@@ -56,6 +56,18 @@ optional build tag explicitly:
 
 ```sh
 BUILD_TAGS=optional make server
+```
+
+`KnightsVisual` searches the FS.Knights Visual site by full product number
+and identifies movies by the site's article ID. A full movie URL, a short URL
+such as `https://www.knights-visual.com/?p=21542`, or the ID returns the same
+movie:
+
+```sh
+curl -H "Authorization: Bearer $TOKEN" \
+  'http://localhost:8080/v1/movies/search?q=KV-105&provider=KnightsVisual'
+curl -H "Authorization: Bearer $TOKEN" \
+  'http://localhost:8080/v1/movies/KnightsVisual/21542'
 ```
 
 `make development` no longer enables experimental providers implicitly. The
